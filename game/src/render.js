@@ -24,12 +24,13 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 
 function panel(ctx, x, y, w, h, fill = 'rgba(16,20,36,0.82)') {
+  ctx.save(); ctx.shadowColor='rgba(0,0,0,0.45)'; ctx.shadowBlur=18; ctx.shadowOffsetY=6;
   roundRect(ctx, x, y, w, h, 14);
   ctx.fillStyle = fill;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,209,102,0.45)';
+  ctx.strokeStyle = 'rgba(255,209,102,0.55)';
   ctx.lineWidth = 1.5;
-  ctx.stroke();
+  ctx.stroke(); ctx.restore();
 }
 
 function text(ctx, str, x, y, size, color, align = 'left', weight = '600') {
@@ -45,14 +46,15 @@ function text(ctx, str, x, y, size, color, align = 'left', weight = '600') {
 function drawSky(ctx, state, t) {
   const dusk = clamp((state.clockMinutes - 17 * 60) / 180, 0, 1);
   const grad = ctx.createLinearGradient(0, 0, 0, WATER_Y);
-  grad.addColorStop(0, dusk > 0.5 ? '#2b2a55' : '#3d5a80');
-  grad.addColorStop(0.55, dusk > 0.5 ? '#7b4b7a' : '#98c1d9');
-  grad.addColorStop(1, '#f4a261');
+  grad.addColorStop(0, dusk > 0.5 ? '#23204d' : '#35618f');
+  grad.addColorStop(0.45, dusk > 0.5 ? '#8e4a7d' : '#7fb2d9');
+  grad.addColorStop(0.78, '#f28c6b');
+  grad.addColorStop(1, '#ffc46b');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, WATER_Y);
 
   // low sun with a halo, sinking as the day runs out
-  const sunX = 760, sunY = lerp(150, WATER_Y - 46, clamp((state.clockMinutes - 360) / 840, 0, 1));
+  const sunX = 760, sunY = lerp(150, WATER_Y - 78, clamp((state.clockMinutes - 360) / 840, 0, 1));
   const halo = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 150);
   halo.addColorStop(0, 'rgba(255,214,140,0.85)');
   halo.addColorStop(1, 'rgba(255,160,90,0)');
@@ -75,6 +77,12 @@ function drawSky(ctx, state, t) {
     }
   }
 
+  // early stars up top and birds heading home
+  ctx.fillStyle='rgba(255,246,214,0.8)';
+  for(let i=0;i<42;i++){const sx=(i*173)%1280, sy=18+((i*61)%120); ctx.globalAlpha=0.25+((i*37)%60)/100; ctx.fillRect(sx,sy,2,2);}
+  ctx.globalAlpha=1; ctx.strokeStyle='rgba(38,32,64,0.75)'; ctx.lineWidth=2.4; ctx.lineCap='round';
+  for(let i=0;i<7;i++){const bx=430+i*74+Math.sin(t*0.7+i)*8, by=118+((i*29)%54)+Math.sin(t*2+i*1.7)*4, flap=Math.sin(t*7+i*2)*5;
+    ctx.beginPath(); ctx.moveTo(bx-13,by+flap); ctx.quadraticCurveTo(bx-4,by-6,bx,by); ctx.quadraticCurveTo(bx+5,by-6,bx+14,by+flap); ctx.stroke();}
   // two mountain ridges and a pine shoreline
   ridge(ctx, 318, '#4a4e7a', [0, 90, 210, 330, 470, 620, 780, 940, 1100, 1280], [70, 130, 84, 150, 96, 140, 88, 132, 92, 120]);
   ridge(ctx, 392, '#2f3a5c', [0, 150, 320, 520, 700, 900, 1080, 1280], [46, 84, 52, 92, 58, 86, 50, 70]);
@@ -83,6 +91,21 @@ function drawSky(ctx, state, t) {
     const hgt = 26 + ((x * 37) % 23);
     pine(ctx, x, WATER_Y - 8, hgt);
   }
+  // sun disc sitting in the valley so the sunset actually reads
+  const sg=ctx.createRadialGradient(sunX,sunY,4,sunX,sunY,86);
+  sg.addColorStop(0,'rgba(255,236,180,0.95)'); sg.addColorStop(0.42,'rgba(255,190,110,0.55)'); sg.addColorStop(1,'rgba(255,150,90,0)');
+  ctx.fillStyle=sg; ctx.fillRect(sunX-90,sunY-90,180,180);
+  ctx.beginPath(); ctx.arc(sunX,sunY,30,0,Math.PI*2); ctx.fillStyle='#ffe3a3'; ctx.fill();
+  ctx.beginPath(); ctx.arc(sunX,sunY,30,0,Math.PI*2); ctx.strokeStyle='rgba(255,160,90,0.8)'; ctx.lineWidth=3; ctx.stroke();
+  // little lantern boat anchored off the far shore
+  const bx=884+Math.sin(t*0.8)*4, by=WATER_Y-16+Math.sin(t*1.6)*2;
+  ctx.fillStyle='#2c2340'; ctx.beginPath(); ctx.moveTo(bx-52,by); ctx.lineTo(bx+54,by); ctx.lineTo(bx+36,by+17); ctx.lineTo(bx-34,by+17); ctx.closePath(); ctx.fill();
+  ctx.fillRect(bx-3,by-58,5,58); ctx.beginPath(); ctx.moveTo(bx+2,by-56); ctx.lineTo(bx+40,by-8); ctx.lineTo(bx+2,by-8); ctx.closePath();
+  ctx.fillStyle='rgba(255,238,214,0.92)'; ctx.fill();
+  const bl=ctx.createRadialGradient(bx-30,by-30,2,bx-30,by-30,42);
+  bl.addColorStop(0,'rgba(255,205,120,0.9)'); bl.addColorStop(1,'rgba(255,180,90,0)');
+  ctx.fillStyle=bl; ctx.fillRect(bx-74,by-74,88,88);
+  roundRect(ctx,bx-37,by-40,14,19,3); ctx.fillStyle='#ffd98e'; ctx.fill(); ctx.strokeStyle='#2c2340'; ctx.lineWidth=2; ctx.stroke();
 }
 
 function ridge(ctx, baseY, color, xs, hs) {
@@ -108,14 +131,15 @@ function pine(ctx, x, baseY, hgt) {
 
 function drawWater(ctx, state, t) {
   const grad = ctx.createLinearGradient(0, WATER_Y, 0, H);
-  grad.addColorStop(0, '#2a6f8e');
-  grad.addColorStop(0.35, '#1d5273');
-  grad.addColorStop(1, '#0d2c47');
+  grad.addColorStop(0, '#3d8fa8');
+  grad.addColorStop(0.3, '#256b8c');
+  grad.addColorStop(0.72, '#174a6e');
+  grad.addColorStop(1, '#0b2a47');
   ctx.fillStyle = grad;
   ctx.fillRect(0, WATER_Y, W, H - WATER_Y);
 
   // sun glitter path
-  ctx.fillStyle = 'rgba(255,205,130,0.35)';
+  ctx.fillStyle = 'rgba(255,205,130,0.55)';
   for (let i = 0; i < 46; i++) {
     const y = WATER_Y + 8 + i * 6;
     const spread = 26 + i * 3.4;
@@ -140,9 +164,19 @@ function drawWater(ctx, state, t) {
   for (const f of state.ambientFish) {
     const x = f.x + Math.sin(t * f.speed + f.phase) * 60;
     const y = f.y + Math.sin(t * 0.9 + f.phase * 2) * 8;
-    drawFishShape(ctx, x, y, f.size, f.dir, 'rgba(10,38,58,0.55)', 'rgba(10,38,58,0.55)', t * 6 + f.phase);
+    drawFishShape(ctx, x, y, f.size*1.25, f.dir, 'rgba(16,64,86,0.72)', 'rgba(120,200,215,0.5)', t * 6 + f.phase);
   }
 
+  // bubbles, seaweed and rocks fill the lower water
+  ctx.strokeStyle='rgba(190,240,255,0.5)'; ctx.lineWidth=1.4;
+  for(let i=0;i<26;i++){const bx=360+((i*97)%560), by=WATER_Y+44+((i*53+Math.floor(t*14*(1+i%3)))%230);
+    ctx.beginPath(); ctx.arc(bx,by,2+(i%4),0,Math.PI*2); ctx.stroke();}
+  ctx.strokeStyle='rgba(38,122,92,0.75)'; ctx.lineWidth=5; ctx.lineCap='round';
+  for(let i=0;i<16;i++){const x=520+i*28+((i*31)%13), sway=Math.sin(t*1.5+i*1.3)*10;
+    ctx.beginPath(); ctx.moveTo(x,H); ctx.quadraticCurveTo(x+sway,H-54,x-sway,H-96-((i*23)%44)); ctx.stroke();}
+  ctx.fillStyle='rgba(24,44,66,0.9)';
+  for(const [x,y,rx,ry] of [[392,694,74,24],[906,700,96,28],[660,712,120,24]]){
+    ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0,Math.PI,Math.PI*2); ctx.fill();}
   // reeds at the near shore
   ctx.strokeStyle = '#2e5e4e';
   ctx.lineWidth = 3;
@@ -160,7 +194,14 @@ function drawWater(ctx, state, t) {
     ctx.ellipse(x, y + Math.sin(t + x) * 2, r, r * 0.34, 0, 0.4, Math.PI * 2 - 0.4);
     ctx.fillStyle = '#2f7d5b';
     ctx.fill();
+    ctx.fillStyle='#ffb7c9'; ctx.beginPath(); ctx.arc(x+r*0.35,y-4+Math.sin(t+x)*2,5,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff3b0'; ctx.beginPath(); ctx.arc(x+r*0.35,y-4+Math.sin(t+x)*2,2,0,Math.PI*2); ctx.fill();
   }
+  // fireflies over the reeds at dusk
+  for(let i=0;i<18;i++){const fx=30+((i*149)%880), fy=560+((i*67)%130)+Math.sin(t*2.2+i*2.4)*9;
+    ctx.globalAlpha=0.35+0.55*Math.abs(Math.sin(t*1.8+i)); ctx.fillStyle='#ffe98a';
+    ctx.beginPath(); ctx.arc(fx+Math.sin(t+i)*12,fy,2.4,0,Math.PI*2); ctx.fill();}
+  ctx.globalAlpha=1;
 }
 
 // ---- fish shape ----------------------------------------------------------
@@ -206,6 +247,16 @@ export function drawFishShape(ctx, x, y, size, dir, color, belly, wiggle = 0) {
     ctx.arc(size * sx, 0, size * 0.4, -1.15, 1.15);
     ctx.stroke();
   }
+  // scale arcs, pectoral fin and a wet highlight
+  ctx.strokeStyle='rgba(255,255,255,0.28)'; ctx.lineWidth=Math.max(1,size*0.035);
+  for(let row=-1;row<=1;row++) for(let col=0;col<4;col++){
+    ctx.beginPath(); ctx.arc(size*(-0.55+col*0.3),size*row*0.24,size*0.17,-1.2,1.2); ctx.stroke();}
+  ctx.beginPath(); ctx.moveTo(size*0.18,size*0.22);
+  ctx.quadraticCurveTo(size*0.42,size*0.52,size*0.08,size*0.58);
+  ctx.quadraticCurveTo(size*0.02,size*0.38,size*0.18,size*0.22); ctx.closePath();
+  ctx.fillStyle=color; ctx.globalAlpha=0.85; ctx.fill(); ctx.globalAlpha=1;
+  ctx.beginPath(); ctx.ellipse(size*0.05,-size*0.3,size*0.55,size*0.13,-0.08,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,255,255,0.22)'; ctx.fill();
   // eye and mouth
   ctx.beginPath();
   ctx.arc(size * 0.62, -size * 0.14, size * 0.11, 0, Math.PI * 2);
@@ -239,6 +290,21 @@ function drawPierAndFisher(ctx, state, t) {
   ctx.fillStyle = '#54382a';
   for (const x of [26, 128, 232, 300]) ctx.fillRect(x, WATER_Y, 14, 118);
 
+  // pier props: barrel, crate, coiled rope and bunting flags
+  ctx.fillStyle='#7a4f2c'; roundRect(ctx,18,WATER_Y-58,34,44,7); ctx.fill();
+  ctx.strokeStyle='rgba(50,32,18,0.75)'; ctx.lineWidth=3;
+  for(const yy of [WATER_Y-48,WATER_Y-34,WATER_Y-20]){ctx.beginPath();ctx.moveTo(18,yy);ctx.lineTo(52,yy);ctx.stroke();}
+  ctx.fillStyle='#96683c'; ctx.fillRect(258,WATER_Y-46,42,32);
+  ctx.strokeStyle='rgba(60,40,20,0.7)'; ctx.lineWidth=2.5; ctx.strokeRect(258,WATER_Y-46,42,32);
+  ctx.beginPath();ctx.moveTo(258,WATER_Y-46);ctx.lineTo(300,WATER_Y-14);ctx.moveTo(300,WATER_Y-46);ctx.lineTo(258,WATER_Y-14);ctx.stroke();
+  ctx.strokeStyle='#c9a86a'; ctx.lineWidth=3;
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(96,WATER_Y-18-i*4,20-i*4,6,0,0,Math.PI*2);ctx.stroke();}
+  ctx.strokeStyle='rgba(255,240,210,0.65)'; ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.moveTo(70,WATER_Y-126);ctx.quadraticCurveTo(190,WATER_Y-104,306,WATER_Y-122);ctx.stroke();
+  const flagCols=['#e63946','#ffd166','#57cc99','#8ecae6','#ff8c42'];
+  for(let i=0;i<9;i++){const fx=88+i*25, fy=WATER_Y-121+Math.sin(i/8*Math.PI)*13;
+    ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx+15,fy+1);ctx.lineTo(fx+7,fy+15);ctx.closePath();
+    ctx.fillStyle=flagCols[i%5];ctx.fill();}
   // lantern post — brighter with the harbour lantern upgrade
   const glow = 0.35 + state.upgrades.lantern * 0.22;
   ctx.fillStyle = '#3d2c22';
@@ -312,6 +378,11 @@ function drawPierAndFisher(ctx, state, t) {
   ctx.beginPath();
   ctx.ellipse(fx + 6 + lean, fy - 172, 18, 11, 0, Math.PI, Math.PI * 2);
   ctx.fill();
+  // scarf, eye and a grin
+  ctx.fillStyle='#ffd166'; roundRect(ctx,fx-8+lean,fy-140,34,11,5); ctx.fill();
+  ctx.beginPath();ctx.moveTo(fx-2+lean,fy-132);ctx.lineTo(fx+8+lean,fy-132);ctx.lineTo(fx+2+lean,fy-104);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#26324e'; ctx.beginPath();ctx.arc(fx+15+lean,fy-153,2.4,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#8a5638';ctx.lineWidth=2;ctx.beginPath();ctx.arc(fx+14+lean,fy-145,6,0.2,2.2);ctx.stroke();
   // arms gripping the rod
   const hand = { x: fx + 52 + lean, y: fy - 118 };
   ctx.strokeStyle = '#b3543f';
@@ -350,7 +421,7 @@ function drawLineAndCatch(ctx, state, tip, t) {
 
   if (state.phase === 'reel' && state.hooked) {
     const f = state.hooked;
-    const size = 34 + Math.min(46, f.weightKg * 7);
+    const size = 46 + Math.min(58, f.weightKg * 8);
     const thrash = Math.sin(t * 11) * 0.16;
     ctx.save();
     ctx.translate(target.x, target.y + 16);
@@ -374,7 +445,13 @@ function drawLineAndCatch(ctx, state, tip, t) {
       ctx.lineTo(target.x + Math.cos(a) * r, WATER_Y + 6 + Math.sin(a) * r * 0.62);
       ctx.stroke();
     }
-    text(ctx, `${f.name} on the line!`, target.x, target.y - 58, 23, '#ffffff', 'center', '700');
+    panel(ctx,target.x-150,target.y-92,300,40,'rgba(90,36,64,0.88)');
+    text(ctx, `✦ ${f.name} on the line! ✦`, target.x, target.y - 71, 22, '#ffe9bd', 'center', '800');
+    ctx.fillStyle='#fff3b0';
+    for(let i=0;i<10;i++){const a=t*3+i*2.4, rr=54+((i*29)%36);
+      ctx.globalAlpha=0.45+0.5*Math.abs(Math.sin(t*5+i));
+      ctx.beginPath();ctx.arc(target.x+Math.cos(a)*rr,target.y+8+Math.sin(a)*rr*0.45,2.6,0,Math.PI*2);ctx.fill();}
+    ctx.globalAlpha=1;
   } else if (state.phase === 'wait' || state.phase === 'bite' || state.phase === 'cast') {
     // bobber
     const bobY = state.phase === 'cast' ? target.y : WATER_Y + 4 + Math.sin(t * 3) * 3 - (state.phase === 'bite' ? 9 : 0);
@@ -419,7 +496,7 @@ function clockLabel(minutes) {
 }
 
 function drawHud(ctx, state) {
-  panel(ctx, 16, 14, 640, 62);
+  panel(ctx, 16, 14, 640, 90);
   text(ctx, 'EMBER TIDE', 36, 38, 30, '#ffd166', 'left', '800');
   text(ctx, `Day ${state.day} · ${clockLabel(state.clockMinutes)} · quota ${state.quota} coins`, 36, 62, 16, '#cfe3f5');
   // counted catch + coins, big and unmissable
@@ -428,6 +505,9 @@ function drawHud(ctx, state) {
   const worth = state.log.reduce((sum, e) => sum + e.value, 0);
   text(ctx, `Day's worth: ${worth}`, 512, 38, 19, '#a7e8bd', 'left', '700');
   text(ctx, state.muted ? 'M: sound off' : 'S: shop · M: mute', 512, 63, 15, '#9fb6cc');
+  const golden = state.clockMinutes >= 17*60 && state.clockMinutes < 19*60+30;
+  text(ctx, `🎯 Quest: land ${state.quest.target} fish  ${Math.min(state.catchCount,state.quest.target)}/${state.quest.target}${state.quest.done?' ✓ +60':''}    🔥 Streak ×${state.streak||0}${golden?'    ✦ GOLDEN HOUR: rare fish up!':''}`,
+    36, 89, 16, golden ? '#ffd166' : '#cfe3f5', 'left', '700');
 }
 
 // ---- catch log panel ------------------------------------------------------
@@ -511,52 +591,52 @@ function drawMetersAndPrompts(ctx, state, t) {
   const cx = 480;
   if (state.phase === 'aim') {
     if (state.charging) {
-      panel(ctx, cx - 190, 96, 380, 58);
-      text(ctx, 'CAST POWER', cx, 114, 16, '#cfe3f5', 'center', '700');
-      roundRect(ctx, cx - 160, 126, 320, 16, 8);
+      panel(ctx, cx - 190, 114, 380, 58);
+      text(ctx, 'CAST POWER', cx, 132, 16, '#cfe3f5', 'center', '700');
+      roundRect(ctx, cx - 160, 144, 320, 16, 8);
       ctx.fillStyle = 'rgba(255,255,255,0.14)';
       ctx.fill();
       const grad = ctx.createLinearGradient(cx - 160, 0, cx + 160, 0);
       grad.addColorStop(0, '#8ecae6'); grad.addColorStop(0.7, '#ffd166'); grad.addColorStop(1, '#e63946');
-      roundRect(ctx, cx - 160, 126, 320 * state.power, 16, 8);
+      roundRect(ctx, cx - 160, 144, 320 * state.power, 16, 8);
       ctx.fillStyle = grad;
       ctx.fill();
       text(ctx, state.power > 0.75 ? 'deep water — rare fish!' : state.power > 0.4 ? 'mid water' : 'the shallows',
-        cx, 166, 16, '#ffe9bd', 'center');
+        cx, 184, 16, '#ffe9bd', 'center');
     } else {
-      panel(ctx, cx - 240, 96, 480, 46);
+      panel(ctx, cx - 240, 114, 480, 46);
       text(ctx, 'Hold SPACE (or mouse) to charge your cast, release to throw',
-        cx, 119, 18, '#ffffff', 'center', '600');
+        cx, 137, 18, '#ffffff', 'center', '600');
     }
   }
   if (state.phase === 'wait') {
-    panel(ctx, cx - 190, 96, 380, 46);
-    text(ctx, 'The bobber drifts… wait for the bite', cx, 119, 18, '#eaf2fb', 'center');
+    panel(ctx, cx - 190, 114, 380, 46);
+    text(ctx, 'The bobber drifts… wait for the bite', cx, 137, 18, '#eaf2fb', 'center');
   }
   if (state.phase === 'bite') {
     const pulse = 1 + Math.sin(t * 16) * 0.05;
-    panel(ctx, cx - 210, 92, 420, 54, 'rgba(120,40,30,0.9)');
-    text(ctx, 'BITE! Press SPACE to hook it!', cx, 119, 24 * pulse, '#ffe9bd', 'center', '900');
+    panel(ctx, cx - 210, 112, 420, 54, 'rgba(120,40,30,0.9)');
+    text(ctx, 'BITE! Press SPACE to hook it!', cx, 139, 24 * pulse, '#ffe9bd', 'center', '900');
   }
   if (state.phase === 'reel') {
-    panel(ctx, cx - 230, 92, 460, 92);
-    text(ctx, 'HOLD to reel · RELEASE when tension spikes', cx, 112, 17, '#ffffff', 'center', '700');
+    panel(ctx, cx - 230, 112, 460, 92);
+    text(ctx, 'HOLD to reel · RELEASE when tension spikes', cx, 132, 17, '#ffffff', 'center', '700');
     // reel progress
-    text(ctx, 'Reel', cx - 200, 138, 15, '#9fb6cc');
-    roundRect(ctx, cx - 150, 130, 350, 15, 7);
+    text(ctx, 'Reel', cx - 200, 158, 15, '#9fb6cc');
+    roundRect(ctx, cx - 150, 150, 350, 15, 7);
     ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fill();
-    roundRect(ctx, cx - 150, 130, 350 * clamp(state.reelProgress / 100, 0, 1), 15, 7);
+    roundRect(ctx, cx - 150, 150, 350 * clamp(state.reelProgress / 100, 0, 1), 15, 7);
     ctx.fillStyle = '#57cc99'; ctx.fill();
     // tension, red past the safe line
-    text(ctx, 'Tension', cx - 200, 164, 15, '#9fb6cc');
-    roundRect(ctx, cx - 150, 156, 350, 15, 7);
+    text(ctx, 'Tension', cx - 200, 184, 15, '#9fb6cc');
+    roundRect(ctx, cx - 150, 176, 350, 15, 7);
     ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fill();
-    roundRect(ctx, cx - 150, 156, 350 * clamp(state.tension / 100, 0, 1), 15, 7);
+    roundRect(ctx, cx - 150, 176, 350 * clamp(state.tension / 100, 0, 1), 15, 7);
     ctx.fillStyle = state.tension > 78 ? '#e63946' : state.tension > 55 ? '#ffb703' : '#8ecae6';
     ctx.fill();
     const safeX = cx - 150 + 350 * 0.82;
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(safeX, 152, 3, 23);
+    ctx.fillRect(safeX, 172, 3, 23);
   }
   if (state.message && state.messageUntil > t) {
     panel(ctx, cx - 260, 646, 520, 48);
@@ -575,7 +655,12 @@ function drawCatchCard(ctx, state, t) {
   drawFishShape(ctx, x + w / 2, y + 128 + bob, 78, 1, f.species.color, f.species.belly, t * 7);
   text(ctx, f.name, x + w / 2, y + 208, 32, '#ffffff', 'center', '800');
   text(ctx, `${formatWeight(f.weightKg)} · ${f.rarity} · worth ${f.value} coins`, x + w / 2, y + 242, 19, '#ffd98e', 'center');
-  text(ctx, `Catch #${state.catchCount} today — logged ✓`, x + w / 2, y + 272, 17, '#a7e8bd', 'center');
+  text(ctx, `Catch #${state.catchCount} today — logged ✓${f.comboBonus?` · 🔥 combo +${f.comboBonus}`:''} · quest ${Math.min(state.catchCount,state.quest.target)}/${state.quest.target}`, x + w / 2, y + 272, 16, '#a7e8bd', 'center');
+  ctx.fillStyle='#ffe98a';
+  for(let i=0;i<16;i++){const sx=x+24+((i*83)%(w-48)), sy=y+22+((i*47)%(h-44));
+    ctx.globalAlpha=0.3+0.6*Math.abs(Math.sin(t*4+i*1.9));
+    ctx.beginPath();ctx.arc(sx,sy,2.2,0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=1;
 }
 
 function drawDayEnd(ctx, state) {
@@ -614,4 +699,7 @@ export function drawScene(ctx, state, t) {
   if (state.phase === 'caught') drawCatchCard(ctx, state, t);
   if (state.shopOpen) drawShopPanel(ctx, state);
   if (state.phase === 'dayend') drawDayEnd(ctx, state);
+  const vg=ctx.createRadialGradient(W/2,H/2,H*0.42,W/2,H/2,H*0.95);
+  vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(8,8,24,0.28)');
+  ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
 }
