@@ -10,7 +10,7 @@ bobber to plunge, hook the bite, then reel the fish in: hold to gain line,
 ease off when it surges, and mind the tension or the line snaps. Every catch
 is counted in the day log with its weight and worth, the shop turns coins into
 a better rod, glow lure and harbour lantern, and each day ends at dusk with a
-quota to meet. Ten species swim the lake, from Ember Minnows to the legendary
+quota to meet. A harbour quest (land 8 fish for +60), a catch streak with combo bonuses, and a golden-hour window at dusk when rare fish rise keep every cast tense. Ten species swim the lake, from Ember Minnows to the legendary
 Old Lantern.
 
 Controls: hold/release SPACE or mouse to cast, hook and reel; S opens the
