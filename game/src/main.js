@@ -61,6 +61,9 @@ const state = {
   message: '',
   messageUntil: 0,
   muted: false,
+  streak: 0,
+  bestStreak: 0,
+  quest: { target: 8, done: false },
   particles: [],
   ripples: [],
   ambientFish: Array.from({ length: 9 }, (_, i) => ({
@@ -133,6 +136,7 @@ function startBite() {
 }
 
 function missBite(reason) {
+  state.streak = 0;
   state.phase = 'aim';
   state.lineEnd = null;
   state.clockMinutes += CAST_MINUTES;
@@ -142,7 +146,8 @@ function missBite(reason) {
 
 function hookFish() {
   if (state.phase !== 'bite') return;
-  state.hooked = rollFish(rng, state.castDepth, state.upgrades.lure, state.upgrades.lantern);
+  const golden = state.clockMinutes >= 17*60 && state.clockMinutes < 19*60+30;
+  state.hooked = rollFish(rng, state.castDepth, state.upgrades.lure + (golden ? 1 : 0), state.upgrades.lantern);
   state.phase = 'reel';
   state.tension = 34;
   state.reelProgress = 4;
@@ -187,6 +192,7 @@ function updateReel(dt) {
 }
 
 function snapLine() {
+  state.streak = 0;
   const name = state.hooked.name;
   state.hooked = null;
   state.phase = 'aim';
@@ -200,10 +206,19 @@ function snapLine() {
 function landFish() {
   const fish = state.hooked;
   state.hooked = null;
+  state.streak += 1;
+  state.bestStreak = Math.max(state.bestStreak, state.streak);
+  fish.comboBonus = state.streak >= 3 ? (state.streak - 2) * 5 : 0;
+  fish.value += fish.comboBonus;
   state.lastCatch = fish;
   state.log.push(fish);                              // counted in the log
   state.catchCount = state.log.length;
   state.coins += fish.value;
+  if (!state.quest.done && state.catchCount >= state.quest.target) {
+    state.quest.done = true;
+    state.coins += 60;
+    say('Harbour quest complete — 8 fish landed, +60 coins!', 4);
+  }
   state.phase = 'caught';
   state.caughtTimer = 3.4;
   state.lineEnd = null;
@@ -227,6 +242,8 @@ function nextDay() {
   const worth = state.log.reduce((s, e) => s + e.value, 0);
   state.quota = worth >= state.quota ? state.quota + 45 : Math.max(70, state.quota - 25);
   state.day += 1;
+  state.streak = 0;
+  state.quest = { target: 8 + state.day, done: false };
   state.log = [];
   state.catchCount = 0;
   state.lastCatch = null;
@@ -366,6 +383,9 @@ function stageShot(name) {
   state.catchCount = seedLog.length;
   state.coins = 25 + seedLog.reduce((s, e) => s + e.value, 0);
   state.upgrades = { rod: 1, lure: 1, lantern: 1 };
+  state.streak = 4;
+  state.bestStreak = 4;
+  state.quest = { target: 8, done: false };
   state.clockMinutes = 17 * 60 + 42;
 
   if (name === 'cover') {
@@ -389,6 +409,7 @@ function stageShot(name) {
     say('A long cast into deep water — that is where the rare ones cruise.', 30);
   } else if (name === 'caught') {
     const fish = makeCatch(SPECIES[8], rng);         // Ember Sturgeon
+    fish.comboBonus = 15; fish.value += 15; state.streak = 5;
     state.log.push(fish);
     state.catchCount = state.log.length;
     state.coins += fish.value;
