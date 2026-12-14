@@ -274,6 +274,115 @@ export function drawFishShape(ctx, x, y, size, dir, color, belly, wiggle = 0) {
   ctx.restore();
 }
 
+// ---- the giant bluefin tuna -------------------------------------------------
+// Drawn apart from the lake fish: a torpedo body, metallic blue back over a
+// silver belly, sickle tail, and the row of yellow finlets a real bluefin
+// carries. `size` is the body's half-length, so the whole fish spans about
+// 2.5 * size nose to tail-tip.
+
+export function drawTunaShape(ctx, x, y, size, dir, wiggle = 0) {
+  const tailSwing = Math.sin(wiggle) * size * 0.10;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(dir, 1);
+  // sickle tail: two long crescent lobes on a narrow peduncle
+  ctx.fillStyle = '#16365e';
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.88, s * size * 0.05 + tailSwing * 0.4);
+    ctx.quadraticCurveTo(-size * 1.28, s * size * 0.34 + tailSwing, -size * 1.46, s * size * 0.62 + tailSwing);
+    ctx.quadraticCurveTo(-size * 1.18, s * size * 0.30 + tailSwing, -size * 0.94, s * size * 0.10 + tailSwing * 0.4);
+    ctx.closePath();
+    ctx.fill();
+  }
+  // torpedo body: pointed nose, deepest just behind the gill, narrow tail stock
+  const body = ctx.createLinearGradient(0, -size * 0.42, 0, size * 0.42);
+  body.addColorStop(0, '#123a68');
+  body.addColorStop(0.38, '#1d5b9e');
+  body.addColorStop(0.62, '#7fb2d9');
+  body.addColorStop(0.8, '#e8f1f8');
+  body.addColorStop(1, '#c8dcea');
+  ctx.beginPath();
+  ctx.moveTo(size * 1.02, size * 0.02);                       // nose
+  ctx.quadraticCurveTo(size * 0.72, -size * 0.34, size * 0.25, -size * 0.42);
+  ctx.quadraticCurveTo(-size * 0.45, -size * 0.40, -size * 0.92, -size * 0.10);
+  ctx.lineTo(-size * 0.92, size * 0.10);
+  ctx.quadraticCurveTo(-size * 0.45, size * 0.40, size * 0.25, size * 0.42);
+  ctx.quadraticCurveTo(size * 0.72, size * 0.34, size * 1.02, size * 0.02);
+  ctx.closePath();
+  ctx.fillStyle = body;
+  ctx.fill();
+  // dark back sheen + wet highlight along the flank
+  ctx.beginPath();
+  ctx.ellipse(size * 0.05, -size * 0.27, size * 0.72, size * 0.13, -0.04, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(10,32,64,0.35)';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(size * 0.1, -size * 0.12, size * 0.6, size * 0.07, -0.03, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.30)';
+  ctx.fill();
+  // first dorsal fin (tall, dark) and second dorsal + anal fin (yellow-edged)
+  ctx.fillStyle = '#16365e';
+  ctx.beginPath();
+  ctx.moveTo(size * 0.34, -size * 0.38);
+  ctx.quadraticCurveTo(size * 0.16, -size * 0.72, -size * 0.06, -size * 0.40);
+  ctx.closePath();
+  ctx.fill();
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.52, s * size * 0.30);
+    ctx.quadraticCurveTo(-size * 0.66, s * size * 0.50, -size * 0.80, s * size * 0.24);
+    ctx.closePath();
+    ctx.fillStyle = '#f2c14e';
+    ctx.fill();
+  }
+  // yellow finlets marching down the tail stock, top and bottom
+  ctx.fillStyle = '#f2c14e';
+  for (let i = 0; i < 5; i++) {
+    const fx = -size * (0.62 + i * 0.075);
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(fx, s * size * (0.26 - i * 0.035));
+      ctx.lineTo(fx - size * 0.045, s * size * (0.35 - i * 0.045));
+      ctx.lineTo(fx - size * 0.09, s * size * (0.24 - i * 0.035));
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  // pectoral fin, swept back
+  ctx.beginPath();
+  ctx.moveTo(size * 0.42, size * 0.16);
+  ctx.quadraticCurveTo(size * 0.10, size * 0.52, -size * 0.08, size * 0.56);
+  ctx.quadraticCurveTo(size * 0.14, size * 0.34, size * 0.30, size * 0.24);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(22,54,94,0.9)';
+  ctx.fill();
+  // lateral line and gill curve
+  ctx.strokeStyle = 'rgba(16,42,74,0.45)';
+  ctx.lineWidth = Math.max(1.6, size * 0.016);
+  ctx.beginPath();
+  ctx.moveTo(size * 0.78, -size * 0.02);
+  ctx.quadraticCurveTo(0, size * 0.06, -size * 0.88, 0);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(size * 0.52, 0, size * 0.34, -1.15, 1.15);
+  ctx.stroke();
+  // eye and open mouth straining on the hook
+  ctx.beginPath();
+  ctx.arc(size * 0.72, -size * 0.13, size * 0.055, 0, Math.PI * 2);
+  ctx.fillStyle = '#0b1c30';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(size * 0.74, -size * 0.155, size * 0.02, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(size * 0.95, size * 0.09, size * 0.085, size * 0.055, 0.25, 0, Math.PI * 2);
+  ctx.fillStyle = '#5e2430';
+  ctx.fill();
+  ctx.restore();
+}
+
 // ---- pier, fisher, rod and line ------------------------------------------
 
 function rodTip(state) {
@@ -411,16 +520,60 @@ function drawPierAndFisher(ctx, state, t) {
 function drawLineAndCatch(ctx, state, tip, t) {
   const target = state.lineEnd;
   if (!target) return;
+  const hookedTuna = state.phase === 'reel' && state.hooked?.species.tuna;
+  // the giant tuna breaches mid-frame, clamped so it never swallows the
+  // pier or the catch log; the line runs taut to its mouth
+  const tunaSize = 222;
+  const tunaX = clamp(target.x + 95, 580, 645);
+  const tunaY = WATER_Y + 38 + Math.sin(t * 5.2) * 7;
+  const lineTo = hookedTuna ? { x: tunaX - tunaSize * 0.95, y: tunaY + tunaSize * 0.36 } : target;
   const sag = state.phase === 'reel' ? 6 : 42;
   ctx.beginPath();
   ctx.moveTo(tip.x, tip.y);
-  ctx.quadraticCurveTo((tip.x + target.x) / 2, Math.max(tip.y, target.y) + sag, target.x, target.y);
+  ctx.quadraticCurveTo((tip.x + lineTo.x) / 2, Math.max(tip.y, lineTo.y) + sag, lineTo.x, lineTo.y);
   ctx.strokeStyle = 'rgba(240,248,255,0.92)';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = hookedTuna ? 2.6 : 2;
   ctx.stroke();
 
   if (state.phase === 'reel' && state.hooked) {
     const f = state.hooked;
+    if (hookedTuna) {
+      const thrash = Math.sin(t * 7) * 0.07;
+      // white water where the giant breaks the surface
+      ctx.fillStyle = 'rgba(225,246,255,0.5)';
+      ctx.beginPath();
+      ctx.ellipse(tunaX, WATER_Y + 96, tunaSize * 1.25, 30, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.save();
+      ctx.translate(tunaX, tunaY);
+      ctx.rotate(-0.30 + thrash);
+      drawTunaShape(ctx, 0, 0, tunaSize, -1, t * 9);
+      ctx.restore();
+      // hook in the lip
+      ctx.beginPath();
+      ctx.arc(lineTo.x + 10, lineTo.y - 4, 9, 0.4, 4.6);
+      ctx.strokeStyle = '#e8e8e8';
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+      // a big splash crown around the breach
+      ctx.strokeStyle = 'rgba(220,245,255,0.9)';
+      ctx.lineWidth = 3.2;
+      for (let i = 0; i < 11; i++) {
+        const a = -Math.PI * (0.08 + i * 0.085);
+        const r = 150 + Math.sin(t * 9 + i * 2) * 26;
+        ctx.beginPath();
+        ctx.moveTo(tunaX + Math.cos(a) * r * 0.55, WATER_Y + 88);
+        ctx.lineTo(tunaX + Math.cos(a) * r, WATER_Y + 88 + Math.sin(a) * r * 0.55);
+        ctx.stroke();
+      }
+      panel(ctx, tunaX - 240, tunaY - 218, 480, 50, 'rgba(90,36,64,0.92)');
+      text(ctx, `✦ GIANT TUNA on the line! ${formatWeight(f.weightKg)} ✦`, tunaX, tunaY - 193, 27, '#ffe9bd', 'center', '900');
+      ctx.fillStyle = '#fff3b0';
+      for (let i = 0; i < 16; i++) { const a = t * 3 + i * 2.4, rr = 190 + ((i * 37) % 90);
+        ctx.globalAlpha = 0.45 + 0.5 * Math.abs(Math.sin(t * 5 + i));
+        ctx.beginPath(); ctx.arc(tunaX + Math.cos(a) * rr, tunaY + Math.sin(a) * rr * 0.42, 3, 0, Math.PI * 2); ctx.fill(); }
+      ctx.globalAlpha = 1;
+    } else {
     const size = 46 + Math.min(58, f.weightKg * 8);
     const thrash = Math.sin(t * 11) * 0.16;
     ctx.save();
@@ -452,6 +605,7 @@ function drawLineAndCatch(ctx, state, tip, t) {
       ctx.globalAlpha=0.45+0.5*Math.abs(Math.sin(t*5+i));
       ctx.beginPath();ctx.arc(target.x+Math.cos(a)*rr,target.y+8+Math.sin(a)*rr*0.45,2.6,0,Math.PI*2);ctx.fill();}
     ctx.globalAlpha=1;
+    }
   } else if (state.phase === 'wait' || state.phase === 'bite' || state.phase === 'cast') {
     // bobber
     const bobY = state.phase === 'cast' ? target.y : WATER_Y + 4 + Math.sin(t * 3) * 3 - (state.phase === 'bite' ? 9 : 0);
@@ -527,7 +681,8 @@ function drawCatchLog(ctx, state) {
   }
   rows.forEach((entry, i) => {
     const ry = y + 104 + i * 40;
-    drawFishShape(ctx, x + 38, ry, 15, 1, entry.species.color, entry.species.belly, i * 2);
+    if (entry.species.tuna) drawTunaShape(ctx, x + 38, ry, 17, 1, i * 2);
+    else drawFishShape(ctx, x + 38, ry, 15, 1, entry.species.color, entry.species.belly, i * 2);
     text(ctx, entry.name, x + 66, ry - 8, 17, RARITY_COLOR[entry.rarity], 'left', '700');
     text(ctx, `${formatWeight(entry.weightKg)} · ${entry.rarity}`, x + 66, ry + 12, 14, '#9fb6cc');
     text(ctx, `+${entry.value}`, x + w - 20, ry, 19, '#ffd98e', 'right', '800');
@@ -647,15 +802,19 @@ function drawMetersAndPrompts(ctx, state, t) {
 function drawCatchCard(ctx, state, t) {
   const f = state.lastCatch;
   if (!f) return;
-  const x = 330, y = 150, w = 420, h = 300;
+  const tuna = !!f.species.tuna;
+  const w = tuna ? 580 : 420, h = tuna ? 340 : 300;
+  const x = 540 - w / 2, y = tuna ? 128 : 150;
   panel(ctx, x, y, w, h, 'rgba(22,26,46,0.96)');
-  text(ctx, f.rarity === 'legendary' ? '✦ LEGENDARY CATCH ✦' : 'Catch counted!', x + w / 2, y + 40, 26,
+  text(ctx, tuna ? '✦ GIANT TUNA LANDED! ✦' : f.rarity === 'legendary' ? '✦ LEGENDARY CATCH ✦' : 'Catch counted!', x + w / 2, y + 40, tuna ? 32 : 26,
     RARITY_COLOR[f.rarity], 'center', '900');
   const bob = Math.sin(t * 4) * 5;
-  drawFishShape(ctx, x + w / 2, y + 128 + bob, 78, 1, f.species.color, f.species.belly, t * 7);
-  text(ctx, f.name, x + w / 2, y + 208, 32, '#ffffff', 'center', '800');
-  text(ctx, `${formatWeight(f.weightKg)} · ${f.rarity} · worth ${f.value} coins`, x + w / 2, y + 242, 19, '#ffd98e', 'center');
-  text(ctx, `Catch #${state.catchCount} today — logged ✓${f.comboBonus?` · 🔥 combo +${f.comboBonus}`:''} · quest ${Math.min(state.catchCount,state.quest.target)}/${state.quest.target}`, x + w / 2, y + 272, 16, '#a7e8bd', 'center');
+  if (tuna) drawTunaShape(ctx, x + w / 2, y + 136 + bob, 112, 1, t * 7);
+  else drawFishShape(ctx, x + w / 2, y + 128 + bob, 78, 1, f.species.color, f.species.belly, t * 7);
+  const ty = tuna ? 26 : 0;
+  text(ctx, f.name, x + w / 2, y + 208 + ty, tuna ? 36 : 32, '#ffffff', 'center', '800');
+  text(ctx, `${formatWeight(f.weightKg)} · ${f.rarity} · worth ${f.value} coins`, x + w / 2, y + 242 + ty, tuna ? 23 : 19, '#ffd98e', 'center');
+  text(ctx, `Catch #${state.catchCount} today — logged ✓${f.comboBonus?` · 🔥 combo +${f.comboBonus}`:''} · quest ${Math.min(state.catchCount,state.quest.target)}/${state.quest.target}`, x + w / 2, y + 272 + ty, 16, '#a7e8bd', 'center');
   ctx.fillStyle='#ffe98a';
   for(let i=0;i<16;i++){const sx=x+24+((i*83)%(w-48)), sy=y+22+((i*47)%(h-44));
     ctx.globalAlpha=0.3+0.6*Math.abs(Math.sin(t*4+i*1.9));
@@ -677,7 +836,8 @@ function drawDayEnd(ctx, state) {
     x + w / 2, y + 142, 18, worth >= state.quota ? '#a7e8bd' : '#ffb3ab', 'center');
   const best = state.log.reduce((m, e) => (e.weightKg > (m?.weightKg ?? 0) ? e : m), null);
   if (best) {
-    drawFishShape(ctx, x + w / 2, y + 216, 54, 1, best.species.color, best.species.belly, 1);
+    if (best.species.tuna) drawTunaShape(ctx, x + w / 2, y + 216, 74, 1, 1);
+    else drawFishShape(ctx, x + w / 2, y + 216, 54, 1, best.species.color, best.species.belly, 1);
     text(ctx, `Best of the day: ${best.name}, ${formatWeight(best.weightKg)}`, x + w / 2, y + 282, 20, '#ffffff', 'center', '700');
   }
   text(ctx, 'Press ENTER for the next day · S for the shop', x + w / 2, y + h - 44, 18, '#9fb6cc', 'center');
