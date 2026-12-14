@@ -12,6 +12,11 @@ export const SPECIES = [
   { name: 'Moonscale Bream',rarity: 'rare',      weight: [1.0, 3.0],  price: 52,  fight: 0.75, color: '#c9c6f5', belly: '#f4f2ff', depth: 0.65 },
   { name: 'Ember Sturgeon', rarity: 'rare',      weight: [3.0, 8.0],  price: 78,  fight: 1.0,  color: '#9d4edd', belly: '#e0aaff', depth: 0.85 },
   { name: 'The Old Lantern',rarity: 'legendary', weight: [6.0, 11.0], price: 220, fight: 1.3,  color: '#ffd166', belly: '#fff8e1', depth: 0.6 },
+  // The giant of the deep water: a bluefin tuna heavier than the fisher,
+  // worth a fortune at market and the hardest fight in the lake. It only
+  // cruises the deepest casts, and rises most at golden hour.
+  { name: 'Giant Bluefin Tuna', rarity: 'legendary', weight: [180, 320], price: 850, fight: 1.35,
+    color: '#1d4e89', belly: '#e8f1f8', depth: 0.95, weightMul: 0.55, tuna: true },
 ];
 
 export const RARITY_WEIGHT = { common: 100, uncommon: 42, rare: 13, legendary: 2.2 };
@@ -25,7 +30,7 @@ export function rollFish(rng, castDepth, lureLevel, lanternLevel) {
   const weights = SPECIES.map((s) => {
     const depthFit = 1 - Math.min(0.85, Math.abs(s.depth - castDepth) * 1.15);
     const rareBoost = s.rarity === 'common' ? 1 : Math.pow(luck, s.rarity === 'legendary' ? 1.6 : 1);
-    const w = RARITY_WEIGHT[s.rarity] * depthFit * rareBoost;
+    const w = RARITY_WEIGHT[s.rarity] * (s.weightMul ?? 1) * depthFit * rareBoost;
     total += w;
     return w;
   });
@@ -48,10 +53,13 @@ export function makeCatch(species, rng) {
     rarity: species.rarity,
     weightKg,
     value: Math.max(1, Math.round(species.price * sizeBonus)),
-    fight: species.fight * (0.8 + weightKg / (hi + 2)),
+    // capped so a 300 kg tuna is the hardest fight in the lake, not an
+    // impossible one: pulse the reel, ease off on every surge
+    fight: species.fight * (0.8 + Math.min(0.75, weightKg / (hi + 2))),
   };
 }
 
 export function formatWeight(kg) {
-  return kg < 1 ? `${Math.round(kg * 1000)} g` : `${kg.toFixed(2)} kg`;
+  if (kg < 1) return `${Math.round(kg * 1000)} g`;
+  return kg >= 50 ? `${Math.round(kg)} kg` : `${kg.toFixed(2)} kg`;
 }
