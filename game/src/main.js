@@ -153,9 +153,11 @@ function hookFish() {
   state.reelProgress = 4;
   state.surgeTimer = 1.4 + rng() * 1.6;
   state.surging = false;
-  splash(state.lineEnd.x, 22, 120);
+  splash(state.lineEnd.x, state.hooked.species.tuna ? 40 : 22, state.hooked.species.tuna ? 190 : 120);
   sfx.hook();
-  say(`${state.hooked.name} on the line — reel it in!`, 2.4);
+  say(state.hooked.species.tuna
+    ? `GIANT TUNA on the line — ${Math.round(state.hooked.weightKg)} kg of bluefin! Pulse the reel!`
+    : `${state.hooked.name} on the line — reel it in!`, 3.2);
 }
 
 // ---- the fight ---------------------------------------------------------------
@@ -389,15 +391,19 @@ function stageShot(name) {
   state.clockMinutes = 17 * 60 + 42;
 
   if (name === 'cover') {
-    // mid-fight: a rare fish on the line, counted log and shop both visible
+    // mid-fight: the giant bluefin tuna breaching on the line, counted log
+    // and shop both visible
     state.phase = 'reel';
-    state.hooked = makeCatch(SPECIES[6], rng);       // Glass Pike
-    state.bobberTo = { x: 800, y: WATER_Y + 4 };
-    state.lineEnd = { x: 618, y: WATER_Y - 12 };
-    state.tension = 62;
-    state.reelProgress = 46;
-    splash(618, 20, 110);
-    say('A Glass Pike is fighting — hold to reel, ease off on the surge!', 30);
+    state.hooked = makeCatch(SPECIES[10], rng);      // Giant Bluefin Tuna
+    state.hooked.weightKg = 268;
+    state.hooked.value = 965;
+    state.bobberTo = { x: 860, y: WATER_Y + 4 };
+    state.lineEnd = { x: 545, y: WATER_Y - 12 };
+    state.tension = 74;
+    state.reelProgress = 38;
+    state.surging = true;
+    splash(640, 34, 170);
+    say('268 kg GIANT TUNA fighting — reel, ease off on the surge!', 30);
   } else if (name === 'cast') {
     state.phase = 'cast';
     state.power = 0.82;
@@ -406,9 +412,10 @@ function stageShot(name) {
     state.bobberTo = { x: 823, y: WATER_Y + 4 };
     state.lineEnd = { x: 620, y: 190 };
     state.charging = false;
-    say('A long cast into deep water — that is where the rare ones cruise.', 30);
+    say('A long cast into deep water — that is where the giant tuna cruise.', 30);
   } else if (name === 'caught') {
-    const fish = makeCatch(SPECIES[8], rng);         // Ember Sturgeon
+    const fish = makeCatch(SPECIES[10], rng);        // Giant Bluefin Tuna, landed
+    fish.weightKg = 268; fish.value = 965;
     fish.comboBonus = 15; fish.value += 15; state.streak = 5;
     state.log.push(fish);
     state.catchCount = state.log.length;
